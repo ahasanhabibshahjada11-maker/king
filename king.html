@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKF Dashboard</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; padding: 0; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 400px; background: white; min-height: 100vh; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(180deg, #2196F3 0%, #00BCD4 100%); height: 180px; border-radius: 0 0 25px 25px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; position: relative; }
+        .profile-card { background: white; width: 85%; margin: -40px auto 20px; border-radius: 15px; padding: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: center; z-index: 10; }
+        .avatar { width: 50px; height: 50px; background: #2196F3; border-radius: 50%; margin-right: 15px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 20px; }
+        .stats-container { display: flex; justify-content: space-around; padding: 10px 20px; gap: 15px; }
+        .stat-box { background: #E3F2FD; padding: 15px; border-radius: 15px; flex: 1; text-align: center; border: 1px solid #BBDEFB; }
+        .stat-box h2 { margin: 0; color: #1976D2; font-size: 22px; }
+        .stat-box p { margin: 5px 0 0; color: #555; font-size: 13px; }
+        .btn-group { padding: 20px; }
+        .btn { width: 100%; margin-bottom: 12px; padding: 14px; border-radius: 12px; border: none; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-blue { background: #007bff; color: white; }
+        .btn-purple { background: #6f42c1; color: white; }
+        .btn-outline { background: white; border: 2px solid #ddd; color: #444; }
+        .btn:active { transform: scale(0.98); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="https://img.icons8.com/color/96/bird.png" width="50" alt="logo">
+            <h2 style="margin: 10px 0 0;">SKF</h2>
+        </div>
+        
+        <div class="profile-card">
+            <div class="avatar" id="avatar-init">S</div>
+            <div>
+                <strong id="user-name" style="font-size: 16px;">লোড হচ্ছে...</strong><br>
+                <small id="user-id" style="color: #777;">আইডি: 00000000</small>
+            </div>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-box">
+                <h2 id="ads-count">0</h2>
+                <p>বিজ্ঞাপন দেখা</p>
+            </div>
+            <div class="stat-box">
+                <h2 id="income-count">0 ৳</h2>
+                <p>আয়</p>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-outline">📊 গ্রাফ দেখুন</button>
+            <button class="btn btn-blue" onclick="handleAdClick()">▶️ বিজ্ঞাপন দেখুন</button>
+            <button class="btn btn-purple" onclick="handleAdClick()">📝 অটো অ্যাডস</button>
+            <button class="btn btn-outline" onclick="resetData()" style="margin-top: 20px; border-color: #ffcdd2; color: #d32f2f;">🔄 রিসেট করুন</button>
+        </div>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+
+        // ১. আপনার Monetag লিঙ্ক
+        const MY_AD_LINK = "https://omg10.com/4/10942615";
+
+        // ২. ইউজারের তথ্য সেট করা
+        const firstName = tg.initDataUnsafe.user?.first_name || "User";
+        document.getElementById('user-name').innerText = firstName;
+        document.getElementById('user-id').innerText = "আইডি: " + (tg.initDataUnsafe.user?.id || "7951698029");
+        document.getElementById('avatar-init').innerText = firstName.charAt(0).toUpperCase();
+
+        // ৩. লোকাল স্টোরেজ থেকে ডাটা লোড করা
+        let count = parseInt(localStorage.getItem('ads_count')) || 0;
+        let income = parseInt(localStorage.getItem('user_income')) || 0;
+
+        function updateDisplay() {
+            document.getElementById('ads-count').innerText = count;
+            document.getElementById('income-count').innerText = income + " ৳";
+        }
+        updateDisplay();
+
+        // ৪. বিজ্ঞাপন দেখার ফাংশন
+        function handleAdClick() {
+            // লিঙ্ক ওপেন করা
+            tg.openLink(MY_AD_LINK);
+            
+            // ব্যালেন্স আপডেট করা (১ টাকা করে বাড়বে)
+            count++;
+            income++;
+            
+            // সেভ করা
+            localStorage.setItem('ads_count', count);
+            localStorage.setItem('user_income', income);
+            
+            updateDisplay();
+        }
+
+        // ৫. রিসেট ফাংশন
+        function resetData() {
+            if(confirm("আপনি কি নিশ্চিত যে সব ডাটা মুছে ফেলতে চান?")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
